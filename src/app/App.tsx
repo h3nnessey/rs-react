@@ -1,10 +1,16 @@
 import { useState } from 'react';
-import type { City } from '../shared/types';
-import { useCitySearch } from '../features/city-search/hooks/useCitySearch';
-import { SearchBar } from '../features/city-search/ui/SearchBar';
-import { WeatherCard } from '../features/weather/ui/WeatherCard';
-import { SearchResults } from '../features/city-search/ui/SearchResults';
-import type { SearchHandler, SearchParams } from '../features/city-search/model/types';
+import type { City } from '../entities/city';
+import {
+  SearchBar,
+  SearchResults,
+  useCitySearch,
+  type SearchHandler,
+  type SearchParams,
+} from '../features/city-search';
+import { WeatherCard } from '../features/weather';
+import { SavedLocations, useSavedLocations } from '../features/saved-locations';
+import type { Weather } from '../entities/weather';
+import { RequestStatus } from '../shared';
 
 const initialSearchParams: SearchParams = {
   query: '',
@@ -16,6 +22,7 @@ export const App = () => {
   const [request, setRequest] = useState<SearchParams>(initialSearchParams);
   const [selectedCity, setSelectedCity] = useState<City | null>(null);
 
+  const { locations, addLocation, removeLocation, refetchLocation } = useSavedLocations();
   const search = useCitySearch(request);
 
   const handleSearch: SearchHandler = (params) => {
@@ -23,22 +30,34 @@ export const App = () => {
     setSelectedCity(null);
   };
 
+  const handleAdd = (weather: Weather) => {
+    if (!selectedCity) return;
+
+    addLocation(selectedCity, request.units, weather);
+  };
+
   return (
     <>
-      <h1>Weather App</h1>
+      <h1>Weather Dashboard</h1>
       <SearchBar
         query={searchFields.query}
         units={searchFields.units}
         onQueryChange={(query) => setSearchFields((current) => ({ ...current, query }))}
         onUnitsChange={(units) => setSearchFields((current) => ({ ...current, units }))}
         onSearch={handleSearch}
-        disabled={search.status === 'loading'}
+        disabled={search.status === RequestStatus.Loading}
       />
       {selectedCity ? (
-        <WeatherCard city={selectedCity} units={request.units} />
+        <WeatherCard
+          city={selectedCity}
+          units={request.units}
+          onAdd={handleAdd}
+          disabled={locations.some((location) => location.id === selectedCity.id.toString())}
+        />
       ) : (
         <SearchResults state={search} onCitySelect={setSelectedCity} />
       )}
+      <SavedLocations locations={locations} onRemove={removeLocation} onRefetch={refetchLocation} />
     </>
   );
 };

@@ -1,7 +1,7 @@
 import { useReducer, useEffect } from 'react';
-import { type SearchState, initialSearchState, searchReducer } from '../model/searchReducer';
+import { type SearchState, initialSearchState, searchReducer } from './searchReducer';
+import type { SearchParams } from './types';
 import { searchCity } from '../api';
-import type { SearchParams } from '../model/types';
 
 export const useCitySearch = (request: SearchParams): SearchState => {
   const [state, dispatch] = useReducer(searchReducer, initialSearchState);

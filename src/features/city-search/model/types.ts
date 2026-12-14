@@ -1,4 +1,4 @@
-import type { Units } from '../../../shared/types';
+import type { Units } from '../../../entities/weather';
 
 export interface SearchParams {
   query: string;

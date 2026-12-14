@@ -1,4 +1,4 @@
-import type { City } from '../../../shared/types';
+import type { City } from '../model';
 
 const isNonEmpty = (value?: string): value is string => Boolean(value?.trim());
 

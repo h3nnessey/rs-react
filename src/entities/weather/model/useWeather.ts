@@ -1,9 +1,10 @@
 import { useEffect, useReducer } from 'react';
-import type { City, Units } from '../../../shared/types';
+import type { Coordinates } from '../../../shared';
 import { fetchWeather } from '../api';
-import { initialWeatherState, weatherReducer, type WeatherState } from '../model/weatherReducer';
+import { initialWeatherState, weatherReducer, type WeatherState } from './weatherReducer';
+import type { Units } from './weather';
 
-export const useWeather = (city: City, units: Units): WeatherState => {
+export const useWeather = (coordinates: Coordinates, units: Units): WeatherState => {
   const [state, dispatch] = useReducer(weatherReducer, initialWeatherState);
 
   useEffect(() => {
@@ -13,7 +14,7 @@ export const useWeather = (city: City, units: Units): WeatherState => {
     dispatch({ type: 'fetch' });
 
     (async () => {
-      const result = await fetchWeather(city, units, signal);
+      const result = await fetchWeather(coordinates, units, signal);
 
       if (signal.aborted) return;
 
@@ -25,7 +26,7 @@ export const useWeather = (city: City, units: Units): WeatherState => {
     })();
 
     return () => controller.abort();
-  }, [city, units]);
+  }, [coordinates, units]);
 
   return state;
 };

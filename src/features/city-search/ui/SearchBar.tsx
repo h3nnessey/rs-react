@@ -1,6 +1,6 @@
 import type { ChangeEventHandler, SubmitEventHandler } from 'react';
-import type { Units } from '../../../shared/types';
-import type { SearchHandler } from '../model/types';
+import type { Units } from '../../../entities/weather';
+import type { SearchHandler } from '../model';
 
 export interface SearchBarProps {
   query: string;

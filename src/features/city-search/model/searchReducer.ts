@@ -1,4 +1,5 @@
-import { type City, RequestStatus } from '../../../shared/types';
+import { RequestStatus } from '../../../shared';
+import type { City } from '../../../entities/city';
 
 export type SearchState =
   | { status: typeof RequestStatus.Idle }

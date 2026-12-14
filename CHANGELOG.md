@@ -132,3 +132,23 @@
 - **Decision & justification:** `useReducer`. Явного обоснования «потому что» студент пока не дал — **justification owed** (восполнить одной строкой при случае).
 - **Concepts explained:** — (открытый вопрос: какой `status` у только что добавленной локации, если погода уже из кэша).
 - **TODO:** статус добавленной локации (`idle` с кэшем vs `success`); проектирование экшенов редьюсера; `useLocalStorage` (Feature 5); Error Boundary (Feature 7); тесты.
+
+## 2026-12-15 — Сохранённые локации: редьюсер + per-item refetch через эффект
+
+- **Did:** Реструктуризация в feature-sliced (`entities` / `features` / `shared` / `app`) с barrel-`index.ts`. Реализованы: `SavedLocation`, `savedLocationsReducer` (экшены `add`/`remove`/`refetch`/`success`/`error`), `useSavedLocations` (эффект заводит fetch по `status === loading`, `Map<id, AbortController>`, аборт при удалении и размонтировании), `createSavedLocation`, `SavedLocations` (refetch/remove). `useWeather`/`fetchWeather` переведены на `Coordinates + Units`. `tsc` и `oxlint` — 0/0.
+- **Options considered:** статус добавленной локации — `idle` vs `success` (погода из кэша, своего запроса ещё не было); id локации — `city.id.toString()` vs уникальный uuid.
+- **Decision & justification:** статус добавленной локации — `idle` (кэш есть, fetch не запускался) — согласуется с комментарием «cached result» в задании. `useReducer`-обоснование по-прежнему owed.
+- **Concepts explained:** state-driven fetch — эффект реагирует на `status: loading`, а не на внешний триггер; `updateLocation` с guard'ом `index === -1` не даёт «позднему success» воскресить удалённый элемент; аборт контроллера при удалении.
+- **TODO:** 🔴 `id = city.id.toString()` — при повторном добавлении того же города id совпадают (коллизия ключей, `remove` удалит оба, `updateLocation` обновит только первый); refetch/error сохраняют старый `weather` в UI (осознать или чистить); `handleAdd` берёт `request.units`, а черновик селекта может отличаться (это «units на момент поиска» — верно по заданию, но осознать); `useLocalStorage` (Feature 5); Error Boundary (Feature 7); тесты; justification для `useReducer` owed.
+
+## 2026-12-15 — Дедупликация добавления по `city.id`
+
+- **Did:** `addLocation` теперь проверяет `locations.findIndex(...id === city.id.toString())` и не добавляет, если такой id уже есть. Это устраняет коллизию id при повторном добавлении того же города (тихий no-op).
+- **Options considered:** уникальный uuid на каждое добавление (разрешает дубликаты) vs дедупликация по `city.id` (один город — одна запись).
+- **Decision & justification:** дедупликация по `city.id`. Обоснование не сформулировано явно; поведение: повторное добавление игнорируется молча.
+- **Concepts explained:** что такое stale-weather: при `refetch`/`error` старый `weather` не очищается, поэтому UI показывает старую температуру одновременно с «Loading...»/ошибкой.
+- **TODO:** решить, ок ли тихий no-op при повторном добавлении (или показывать «already saved»); решить, чистить ли `weather` при `refetch`; остальное из предыдущего блока.
+
+## 2026-12-15 — Stale weather: оставляем как есть
+
+- **Note:** решено оставлять `weather` при `refetch`/`error` — старая температура показывается вместе с «Loading...»/ошибкой. Осознанный выбор студента («пусть будет, как есть»). Обратная связь при повторном добавлении сделана через `disabled`-кнопку «In saved».

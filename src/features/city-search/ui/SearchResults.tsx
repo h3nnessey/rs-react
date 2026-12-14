@@ -1,6 +1,6 @@
-import { RequestStatus, type City } from '../../../shared/types';
-import { getCityFullAdmin } from '../lib/city';
-import type { SearchState } from '../model/searchReducer';
+import { RequestStatus } from '../../../shared';
+import { getCityFullAdmin, type City } from '../../../entities/city';
+import type { SearchState } from '../model';
 
 export interface SearchResultsProps {
   state: SearchState;

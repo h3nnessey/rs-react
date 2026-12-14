@@ -1,4 +1,5 @@
-import { RequestStatus, type Weather } from '../../../shared/types';
+import { RequestStatus } from '../../../shared';
+import type { Weather } from './weather';
 
 export type WeatherState =
   | { status: typeof RequestStatus.Idle }

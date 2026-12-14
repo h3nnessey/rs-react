@@ -1,31 +1,42 @@
-import { RequestStatus, type City, type Units } from '../../../shared/types';
-import { useWeather } from '../hooks/useWeather';
-import { getWeatherDescription } from '../lib/weather';
+import { RequestStatus } from '../../../shared';
+import type { City } from '../../../entities/city';
+import {
+  formatTemperature,
+  getWeatherDescription,
+  useWeather,
+  type Units,
+  type Weather,
+} from '../../../entities/weather';
 
 export interface WeatherCardProps {
   units: Units;
   city: City;
+  onAdd?: (weather: Weather) => void;
+  disabled: boolean;
 }
 
-export const WeatherCard = ({ city, units }: WeatherCardProps) => {
-  const result = useWeather(city, units);
+export const WeatherCard = ({ city, units, onAdd, disabled }: WeatherCardProps) => {
+  const weather = useWeather(city, units);
 
-  switch (result.status) {
+  switch (weather.status) {
     case RequestStatus.Idle:
     case RequestStatus.Loading: {
       return <p>Loading weather...</p>;
     }
     case RequestStatus.Error: {
-      return <p>{result.error}</p>;
+      return <p>{weather.error}</p>;
     }
     case RequestStatus.Success: {
       return (
         <div>
           <h2>{city.name}</h2>
-          <p>
-            {Math.round(result.weather.temp)} {units === 'metric' ? '°C' : '°F'}
-          </p>
-          <p>{getWeatherDescription(result.weather.code)}</p>
+          <p>{formatTemperature(weather.weather.temp, units)}</p>
+          <p>{getWeatherDescription(weather.weather.code)}</p>
+          {onAdd && (
+            <button onClick={() => onAdd(weather.weather)} disabled={disabled}>
+              {disabled ? 'In saved' : 'Add to saved'}
+            </button>
+          )}
         </div>
       );
     }

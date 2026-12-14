@@ -1,5 +1,5 @@
-import { getHttpStatusErrorMessage } from '../../shared/getHttpStatusErrorMessage';
-import type { City } from '../../shared/types';
+import { getHttpStatusErrorMessage } from '../../../shared';
+import type { City } from '../../../entities/city';
 
 const isCity = (value: unknown): value is City => {
   if (value !== null && typeof value === 'object') {

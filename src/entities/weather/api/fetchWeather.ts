@@ -1,5 +1,5 @@
-import { getHttpStatusErrorMessage } from '../../shared/getHttpStatusErrorMessage';
-import type { City, Units, Weather } from '../../shared/types';
+import { getHttpStatusErrorMessage, type Coordinates } from '../../../shared';
+import type { Units, Weather } from '../model';
 
 const isCurrentWeather = (
   value: unknown,
@@ -23,7 +23,7 @@ const isCurrentWeather = (
 };
 
 export const fetchWeather = async (
-  city: City,
+  { latitude, longitude }: Coordinates,
   units: Units,
   signal: AbortSignal,
 ): Promise<Weather | { error: string }> => {
@@ -31,8 +31,8 @@ export const fetchWeather = async (
     const temperatureUnit = units === 'imperial' ? '&temperature_unit=fahrenheit' : '';
 
     const res = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${city.latitude}` +
-        `&longitude=${city.longitude}&current=temperature_2m,weather_code&timezone=auto` +
+      `https://api.open-meteo.com/v1/forecast?latitude=${latitude}` +
+        `&longitude=${longitude}&current=temperature_2m,weather_code&timezone=auto` +
         temperatureUnit,
       { signal },
     );
