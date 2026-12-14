@@ -11,6 +11,7 @@ import { WeatherCard } from '../features/weather';
 import { SavedLocations, useSavedLocations } from '../features/saved-locations';
 import type { Weather } from '../entities/weather';
 import { RequestStatus } from '../shared';
+import { ErrorBoundary, ErrorFallback, ErrorTrigger } from './providers';
 
 const initialSearchParams: SearchParams = {
   query: '',
@@ -38,7 +39,10 @@ export const App = () => {
 
   return (
     <>
-      <h1>Weather Dashboard</h1>
+      <ErrorBoundary fallback={<ErrorFallback />}>
+        <h1>Weather Dashboard</h1>
+        <ErrorTrigger />
+      </ErrorBoundary>
       <SearchBar
         query={searchFields.query}
         units={searchFields.units}

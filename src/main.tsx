@@ -14,7 +14,7 @@
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './app/';
+import { App, ErrorBoundary, ErrorFallback } from './app/';
 
 const rootElement = document.querySelector('#root');
 if (!rootElement) {
@@ -23,6 +23,8 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary fallback={<ErrorFallback />}>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 );
