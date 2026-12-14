@@ -28,7 +28,7 @@ export const WeatherCard = ({ city, units, onAdd, disabled }: WeatherCardProps) 
     }
     case RequestStatus.Success: {
       return (
-        <div>
+        <div className="weather-card">
           <h2>{city.name}</h2>
           <p>{formatTemperature(weather.weather.temp, units)}</p>
           <p>{getWeatherDescription(weather.weather.code)}</p>

@@ -10,7 +10,7 @@ export interface SavedLocationsProps {
 
 export const SavedLocations = ({ locations, onRemove, onRefetch }: SavedLocationsProps) => {
   return (
-    <section>
+    <aside className="saved-locations">
       <h2>Saved locations</h2>
       {locations.length === 0 ? (
         <p>No saved locations yet</p>
@@ -29,17 +29,19 @@ export const SavedLocations = ({ locations, onRemove, onRefetch }: SavedLocation
               )}
               {location.status === RequestStatus.Loading && <p>Loading...</p>}
               {location.status === RequestStatus.Error && <p>{location.error}</p>}
-              <button
-                onClick={() => onRefetch(location.id)}
-                disabled={location.status === RequestStatus.Loading}
-              >
-                Refetch
-              </button>
-              <button onClick={() => onRemove(location.id)}>Remove</button>
+              <div className="actions">
+                <button
+                  onClick={() => onRefetch(location.id)}
+                  disabled={location.status === RequestStatus.Loading}
+                >
+                  Refetch
+                </button>
+                <button onClick={() => onRemove(location.id)}>Remove</button>
+              </div>
             </li>
           ))}
         </ul>
       )}
-    </section>
+    </aside>
   );
 };

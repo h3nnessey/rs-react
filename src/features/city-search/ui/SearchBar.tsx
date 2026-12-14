@@ -29,7 +29,7 @@ export const SearchBar = (props: SearchBarProps) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} id="search_form">
+    <form onSubmit={handleSubmit} id="search_form" className="search-form">
       <label>
         <span>City name</span>
         <input

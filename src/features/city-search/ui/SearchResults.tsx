@@ -20,7 +20,7 @@ export const SearchResults = ({ state, onCitySelect }: SearchResultsProps) => {
     }
     case RequestStatus.Success: {
       return state.results.length > 0 ? (
-        <ul>
+        <ul className="results">
           {state.results.map((city) => (
             <li key={city.id}>
               <img

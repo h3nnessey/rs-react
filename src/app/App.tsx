@@ -38,30 +38,32 @@ export const App = () => {
   };
 
   return (
-    <>
-      <ErrorBoundary fallback={<ErrorFallback />}>
-        <h1>Weather Dashboard</h1>
-        <ErrorTrigger />
-      </ErrorBoundary>
-      <SearchBar
-        query={searchFields.query}
-        units={searchFields.units}
-        onQueryChange={(query) => setSearchFields((current) => ({ ...current, query }))}
-        onUnitsChange={(units) => setSearchFields((current) => ({ ...current, units }))}
-        onSearch={handleSearch}
-        disabled={search.status === RequestStatus.Loading}
-      />
-      {selectedCity ? (
-        <WeatherCard
-          city={selectedCity}
-          units={request.units}
-          onAdd={handleAdd}
-          disabled={locations.some((location) => location.id === selectedCity.id.toString())}
+    <div className="app">
+      <div className="app-main">
+        <ErrorBoundary fallback={<ErrorFallback />}>
+          <h1>Weather Dashboard</h1>
+          <ErrorTrigger />
+        </ErrorBoundary>
+        <SearchBar
+          query={searchFields.query}
+          units={searchFields.units}
+          onQueryChange={(query) => setSearchFields((current) => ({ ...current, query }))}
+          onUnitsChange={(units) => setSearchFields((current) => ({ ...current, units }))}
+          onSearch={handleSearch}
+          disabled={search.status === RequestStatus.Loading}
         />
-      ) : (
-        <SearchResults state={search} onCitySelect={setSelectedCity} />
-      )}
+        {selectedCity ? (
+          <WeatherCard
+            city={selectedCity}
+            units={request.units}
+            onAdd={handleAdd}
+            disabled={locations.some((location) => location.id === selectedCity.id.toString())}
+          />
+        ) : (
+          <SearchResults state={search} onCitySelect={setSelectedCity} />
+        )}
+      </div>
       <SavedLocations locations={locations} onRemove={removeLocation} onRefetch={refetchLocation} />
-    </>
+    </div>
   );
 };

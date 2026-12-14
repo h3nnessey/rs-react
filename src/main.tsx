@@ -15,6 +15,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App, ErrorBoundary, ErrorFallback } from './app/';
+import './index.css';
 
 const rootElement = document.querySelector('#root');
 if (!rootElement) {
