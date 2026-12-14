@@ -1,13 +1,21 @@
 export type Units = 'metric' | 'imperial';
 
-type Status = 'idle' | 'loading' | 'success' | 'error';
+export const RequestStatus = {
+  Idle: 'idle',
+  Loading: 'loading',
+  Success: 'success',
+  Error: 'error',
+} as const;
+
+export type Status = (typeof RequestStatus)[keyof typeof RequestStatus];
+
 export interface SavedLocation {
   id: string;
   name: string;
   latitude: number;
   longitude: number;
   units: Units;
-  weather?: { tempC: number; code: number; fetchedAt: number };
+  weather?: Weather;
   status: Status;
   error?: string;
 }
@@ -23,4 +31,10 @@ export interface City {
   admin2?: string;
   admin3?: string;
   admin4?: string;
+}
+
+export interface Weather {
+  temp: number;
+  code: number;
+  fetchedAt: number;
 }

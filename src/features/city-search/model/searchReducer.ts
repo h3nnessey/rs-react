@@ -1,10 +1,10 @@
-import type { City } from '../../../shared/types';
+import { type City, RequestStatus } from '../../../shared/types';
 
 export type SearchState =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'success'; results: City[] }
-  | { status: 'error'; error: string };
+  | { status: typeof RequestStatus.Idle }
+  | { status: typeof RequestStatus.Loading }
+  | { status: typeof RequestStatus.Success; results: City[] }
+  | { status: typeof RequestStatus.Error; error: string };
 
 export type SearchAction =
   | { type: 'search' }
@@ -17,13 +17,13 @@ export const initialSearchState: SearchState = { status: 'idle' };
 export const searchReducer = (state: SearchState, action: SearchAction): SearchState => {
   switch (action.type) {
     case 'search':
-      return { status: 'loading' };
+      return { status: RequestStatus.Loading };
     case 'success':
-      return { status: 'success', results: action.results };
+      return { status: RequestStatus.Success, results: action.results };
     case 'error':
-      return { status: 'error', error: action.error };
+      return { status: RequestStatus.Error, error: action.error };
     case 'reset':
-      return { status: 'idle' };
+      return { status: RequestStatus.Idle };
     default: {
       return state;
     }

@@ -1,16 +1,5 @@
+import { getHttpStatusErrorMessage } from '../../shared/getHttpStatusErrorMessage';
 import type { City } from '../../shared/types';
-
-export const getHttpStatusErrorMessage = (status: number) => {
-  if (status === 429) {
-    return 'Too many requests. Please wait a moment and try again.';
-  }
-
-  if (status >= 500 && status < 600) {
-    return 'The search service is temporarily unavailable. Please try again later.';
-  }
-
-  return 'Something went wrong. Please try again.';
-};
 
 const isCity = (value: unknown): value is City => {
   if (value !== null && typeof value === 'object') {

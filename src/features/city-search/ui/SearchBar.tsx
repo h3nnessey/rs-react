@@ -1,16 +1,18 @@
-import { useState, type ChangeEventHandler, type SubmitEventHandler } from 'react';
+import type { ChangeEventHandler, SubmitEventHandler } from 'react';
 import type { Units } from '../../../shared/types';
 import type { SearchHandler } from '../model/types';
 
 export interface SearchBarProps {
-  defaultValue: { query: string; units: Units };
+  query: string;
+  units: Units;
+  onQueryChange: (query: string) => void;
+  onUnitsChange: (units: Units) => void;
   onSearch: SearchHandler;
   disabled: boolean;
 }
 
-export const SearchBar = ({ defaultValue, onSearch, disabled }: SearchBarProps) => {
-  const [query, setQuery] = useState<string>(defaultValue.query);
-  const [units, setUnits] = useState<Units>(defaultValue.units);
+export const SearchBar = (props: SearchBarProps) => {
+  const { query, units, onQueryChange, onUnitsChange, onSearch, disabled } = props;
 
   const handleSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
     event.preventDefault();
@@ -22,24 +24,30 @@ export const SearchBar = ({ defaultValue, onSearch, disabled }: SearchBarProps) 
     const value = event.target.value;
 
     if (value === 'metric' || value === 'imperial') {
-      setUnits(value);
+      onUnitsChange(value);
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} data-testid="search_form">
-      <input
-        type="search"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        disabled={disabled}
-      />
-      <select name="weather_units" onChange={handleUnitsSelect} value={units} disabled={disabled}>
-        <option value="metric">metric</option>
-        <option value="imperial">imperial</option>
-      </select>
+    <form onSubmit={handleSubmit} id="search_form">
+      <label>
+        <span>City name</span>
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => onQueryChange(event.target.value)}
+          disabled={disabled}
+        />
+      </label>
+      <label>
+        <span>Units</span>
+        <select onChange={handleUnitsSelect} value={units} disabled={disabled}>
+          <option value="metric">Metric</option>
+          <option value="imperial">Imperial</option>
+        </select>
+      </label>
       <button type="submit" disabled={disabled}>
-        search
+        Search
       </button>
     </form>
   );

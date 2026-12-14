@@ -3,11 +3,13 @@ import { type SearchState, initialSearchState, searchReducer } from '../model/se
 import { searchCity } from '../api';
 import type { SearchParams } from '../model/types';
 
-export const useCitySearch = (params: Pick<SearchParams, 'query'>): SearchState => {
+export const useCitySearch = (request: SearchParams): SearchState => {
   const [state, dispatch] = useReducer(searchReducer, initialSearchState);
 
   useEffect(() => {
-    if (!params.query) {
+    const { query } = request;
+
+    if (!query) {
       dispatch({ type: 'reset' });
       return;
     }
@@ -18,7 +20,7 @@ export const useCitySearch = (params: Pick<SearchParams, 'query'>): SearchState 
     dispatch({ type: 'search' });
 
     (async () => {
-      const results = await searchCity(params.query, signal);
+      const results = await searchCity(query, signal);
 
       if (signal.aborted) return;
 
@@ -33,7 +35,7 @@ export const useCitySearch = (params: Pick<SearchParams, 'query'>): SearchState 
     })();
 
     return () => controller.abort();
-  }, [params]);
+  }, [request]);
 
   return state;
 };

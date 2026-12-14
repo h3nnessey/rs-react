@@ -1,4 +1,4 @@
-import type { City } from '../../../shared/types';
+import { RequestStatus, type City } from '../../../shared/types';
 import { getCityFullAdmin } from '../lib/city';
 import type { SearchState } from '../model/searchReducer';
 
@@ -9,16 +9,16 @@ export interface SearchResultsProps {
 
 export const SearchResults = ({ state, onCitySelect }: SearchResultsProps) => {
   switch (state.status) {
-    case 'idle': {
+    case RequestStatus.Idle: {
       return <p>Search city first</p>;
     }
-    case 'loading': {
+    case RequestStatus.Loading: {
       return <p>Loading...</p>;
     }
-    case 'error': {
+    case RequestStatus.Error: {
       return <p>{state.error}</p>;
     }
-    case 'success': {
+    case RequestStatus.Success: {
       return state.results.length > 0 ? (
         <ul>
           {state.results.map((city) => (
