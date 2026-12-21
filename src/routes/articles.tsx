@@ -1,9 +1,9 @@
 // oxlint-disable max-lines-per-function unicorn/prefer-top-level-await unicorn/no-useless-undefined
-import { createFileRoute, Link, Outlet, redirect } from '@tanstack/react-router';
+import { createFileRoute, Outlet, useMatch } from '@tanstack/react-router';
 import { z } from 'zod';
-import { fetchArticles, LIMIT, MAX_PAGE } from '../api';
-import { SearchForm } from '../components/SearchForm';
+import { MAX_PAGE } from '../api';
 import { Pagination } from '../components/Pagination';
+import { SearchForm } from '../components/SearchForm';
 
 const articlesSearchSchema = z.object({
   q: z.string().trim().min(1).max(200).optional().catch(undefined),
@@ -12,41 +12,25 @@ const articlesSearchSchema = z.object({
 
 export const Route = createFileRoute('/articles')({
   validateSearch: articlesSearchSchema,
-  loaderDeps: ({ search: { page, q } }) => ({
-    page: page ?? 1,
-    q,
-  }),
-  loader: async ({ deps, abortController }) => {
-    const data = await fetchArticles({
-      page: deps.page,
-      q: deps.q,
-      signal: abortController.signal,
-    });
-
-    const totalPages = Math.ceil(data.count / LIMIT);
-    const lastPage = Math.min(totalPages, MAX_PAGE);
-    const safeLastPage = Math.max(1, lastPage);
-
-    if (deps.page > safeLastPage) {
-      throw redirect({
-        to: '/articles',
-        search: {
-          q: deps.q,
-          page: Math.max(safeLastPage, 1),
-        },
-        replace: true,
-      });
-    }
-
-    return data;
-  },
   component: ArticlesLayout,
 });
 
 function ArticlesLayout() {
-  const data = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
+
+  const isLoading = useMatch({
+    from: '/articles/_wrap',
+    select: (match) => match.status === 'pending' || Boolean(match.isFetching),
+  });
+
+  const articlesData = useMatch({
+    from: '/articles/_wrap',
+    select: (match) => match.loaderData,
+  });
+
+  const totalPages = articlesData?.totalPages ?? 0;
+  const lastPage = articlesData?.lastPage ?? 0;
 
   const handleSearch = (query: string) => {
     navigate({
@@ -67,50 +51,33 @@ function ArticlesLayout() {
     });
   };
 
-  const handlePageChange = (page: number) => {
-    navigate({ search: (prev) => ({ ...prev, page }) });
-  };
+  const handlePageChange = (nextPage: number) => {
+    if (isLoading) return;
 
-  const page = search.page ?? 1;
-  const totalPages = Math.ceil(data.count / LIMIT);
-  const lastPage = Math.min(totalPages, MAX_PAGE);
+    navigate({
+      to: '/articles',
+      search: (prev) => ({ ...prev, page: nextPage }),
+    });
+  };
 
   return (
     <>
-      <SearchForm onSearch={handleSearch} onReset={handleReset} />
+      <SearchForm
+        key={`search:${search.q ?? ''}:${search.page ?? 1}`}
+        onSearch={handleSearch}
+        onReset={handleReset}
+        initialValue={search.q}
+        isLoading={isLoading}
+      />
+
       <Pagination
-        page={page}
+        page={search.page ?? 1}
         totalPages={totalPages}
         lastPage={lastPage}
         onPageChange={handlePageChange}
+        isLoading={isLoading}
+        key={`${search.q ?? ''}:${search.page ?? 1}`}
       />
-      <section>
-        {data.results.length === 0 ? (
-          <p>Nothing found</p>
-        ) : (
-          <ul>
-            {data.results.map((article) => (
-              <li key={article.id}>
-                <Link
-                  to="/articles/$articleId"
-                  params={{ articleId: article.id }}
-                  search={{ q: search.q, page: search.page }}
-                >
-                  {article.image_url && (
-                    <img src={article.image_url} alt="" width={150} height={90} loading="lazy" />
-                  )}
-                  <span>
-                    <span>{article.title}</span>
-                    <span>
-                      {article.news_site} · {new Date(article.published_at).toLocaleString()}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
 
       <Outlet />
     </>

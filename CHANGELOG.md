@@ -87,3 +87,11 @@
 - **Decision & justification:** Still Deferred by student — the loaders in the prototype are only a trial; revisit the data-loading approach before implementing the real data layer.
 - **Concepts explained:** Prototype code does not turn a deferred choice into a commitment; the data-loading decision stays open.
 - **TODO:** Revisit data loading before finalizing fetching; next, choose the 404 handling for basic routing.
+
+## 2026-12-22 — 404 handling
+
+- **Did:** Removed the `/$` splat route and kept the root `notFoundComponent` (`NotFound`), so unmatched URLs and missing articles use one not-found UI. Verified in a production preview: `/bogus`, `/articles/not-a-number`, and `/articles/999999999` all show the same "Not found" page inside the root layout; the shared navigation still provides the "Articles" link back to the app. No code was changed by the coach.
+- **Options considered:** Root `notFoundComponent` only; a splat route plus `notFoundComponent` hybrid; treating a missing article as a load error. Criteria: one source of 404 UI, semantics for unknown paths vs missing resources, preserving the shared layout, and testability. Reading: TanStack Router Not Found Errors guide.
+- **Decision & justification:** Use the root `notFoundComponent` only and remove the splat route. Declined by student — no reason given for this choice; justification still owed.
+- **Concepts explained:** Without a matching route the router raises a not-found error and renders the nearest `notFoundComponent`; a splat route would intercept that path. A `notFound()` thrown from a loader is handled by the same boundary.
+- **TODO:** Next: choose the testing strategy and start the unit/RTL and E2E work. Optional cleanup: the unused `isLoading` prop in `Pagination` and the unused `@tanstack/zod-adapter` dependency.

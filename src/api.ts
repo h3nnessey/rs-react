@@ -22,6 +22,11 @@ export type Page = {
   previous: string | null;
   results: Article[];
 };
+export type ArticlesResponse = Pick<Page, 'results'> & {
+  totalPages: number;
+  lastPage: number;
+  safeLastPage: number;
+};
 
 export type ArticlesRequest = {
   page?: number;
@@ -29,7 +34,11 @@ export type ArticlesRequest = {
   signal?: AbortSignal;
 };
 
-export async function fetchArticles({ page = 1, q, signal }: ArticlesRequest = {}): Promise<Page> {
+export async function fetchArticles({
+  page = 1,
+  q,
+  signal,
+}: ArticlesRequest = {}): Promise<ArticlesResponse> {
   const params = new URLSearchParams({
     limit: String(LIMIT),
     offset: String((page - 1) * LIMIT),
@@ -47,7 +56,18 @@ export async function fetchArticles({ page = 1, q, signal }: ArticlesRequest = {
     throw new Error((body as { detail?: string }).detail ?? JSON.stringify(body));
   }
 
-  return body as Page;
+  const data = body as Page;
+
+  const totalPages = Math.ceil(data.count / LIMIT);
+  const lastPage = Math.min(totalPages, MAX_PAGE);
+  const safeLastPage = Math.max(1, lastPage);
+
+  return {
+    results: data.results,
+    totalPages,
+    lastPage,
+    safeLastPage,
+  };
 }
 
 export async function fetchArticleDetails(

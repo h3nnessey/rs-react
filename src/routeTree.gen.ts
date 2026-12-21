@@ -10,19 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as SplatRouteImport } from './routes/$'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as ArticlesRouteImport } from './routes/articles'
-import { Route as ArticlesArticleIdRouteImport } from './routes/articles.$articleId'
+import { Route as ArticlesWrapRouteImport } from './routes/articles._wrap'
+import { Route as ArticlesWrapIndexRouteImport } from './routes/articles._wrap.index'
+import { Route as ArticlesWrapArticleIdRouteImport } from './routes/articles._wrap.$articleId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SplatRoute = SplatRouteImport.update({
-  id: '/$',
-  path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -35,45 +31,61 @@ const ArticlesRoute = ArticlesRouteImport.update({
   path: '/articles',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ArticlesArticleIdRoute = ArticlesArticleIdRouteImport.update({
+const ArticlesWrapRoute = ArticlesWrapRouteImport.update({
+  id: '/_wrap',
+  getParentRoute: () => ArticlesRoute,
+} as any)
+const ArticlesWrapIndexRoute = ArticlesWrapIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ArticlesWrapRoute,
+} as any)
+const ArticlesWrapArticleIdRoute = ArticlesWrapArticleIdRouteImport.update({
   id: '/$articleId',
   path: '/$articleId',
-  getParentRoute: () => ArticlesRoute,
+  getParentRoute: () => ArticlesWrapRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/$': typeof SplatRoute
   '/about': typeof AboutRoute
   '/articles': typeof ArticlesRouteWithChildren
-  '/articles/$articleId': typeof ArticlesArticleIdRoute
+  '/articles/$articleId': typeof ArticlesWrapArticleIdRoute
+  '/articles/': typeof ArticlesWrapIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$': typeof SplatRoute
   '/about': typeof AboutRoute
-  '/articles': typeof ArticlesRouteWithChildren
-  '/articles/$articleId': typeof ArticlesArticleIdRoute
+  '/articles': typeof ArticlesWrapIndexRoute
+  '/articles/$articleId': typeof ArticlesWrapArticleIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/$': typeof SplatRoute
   '/about': typeof AboutRoute
   '/articles': typeof ArticlesRouteWithChildren
-  '/articles/$articleId': typeof ArticlesArticleIdRoute
+  '/articles/_wrap': typeof ArticlesWrapRouteWithChildren
+  '/articles/_wrap/$articleId': typeof ArticlesWrapArticleIdRoute
+  '/articles/_wrap/': typeof ArticlesWrapIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$' | '/about' | '/articles' | '/articles/$articleId'
+  fullPaths:
+    '/' | '/about' | '/articles' | '/articles/$articleId' | '/articles/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/about' | '/articles' | '/articles/$articleId'
-  id: '__root__' | '/' | '/$' | '/about' | '/articles' | '/articles/$articleId'
+  to: '/' | '/about' | '/articles' | '/articles/$articleId'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/articles'
+    | '/articles/_wrap'
+    | '/articles/_wrap/$articleId'
+    | '/articles/_wrap/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  SplatRoute: typeof SplatRoute
   AboutRoute: typeof AboutRoute
   ArticlesRoute: typeof ArticlesRouteWithChildren
 }
@@ -85,13 +97,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/$': {
-      id: '/$'
-      path: '/$'
-      fullPath: '/$'
-      preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -108,22 +113,50 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArticlesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/articles/$articleId': {
-      id: '/articles/$articleId'
+    '/articles/_wrap': {
+      id: '/articles/_wrap'
+      path: ''
+      fullPath: '/articles'
+      preLoaderRoute: typeof ArticlesWrapRouteImport
+      parentRoute: typeof ArticlesRoute
+    }
+    '/articles/_wrap/': {
+      id: '/articles/_wrap/'
+      path: '/'
+      fullPath: '/articles/'
+      preLoaderRoute: typeof ArticlesWrapIndexRouteImport
+      parentRoute: typeof ArticlesWrapRoute
+    }
+    '/articles/_wrap/$articleId': {
+      id: '/articles/_wrap/$articleId'
       path: '/$articleId'
       fullPath: '/articles/$articleId'
-      preLoaderRoute: typeof ArticlesArticleIdRouteImport
-      parentRoute: typeof ArticlesRoute
+      preLoaderRoute: typeof ArticlesWrapArticleIdRouteImport
+      parentRoute: typeof ArticlesWrapRoute
     }
   }
 }
 
+interface ArticlesWrapRouteChildren {
+  ArticlesWrapArticleIdRoute: typeof ArticlesWrapArticleIdRoute
+  ArticlesWrapIndexRoute: typeof ArticlesWrapIndexRoute
+}
+
+const ArticlesWrapRouteChildren: ArticlesWrapRouteChildren = {
+  ArticlesWrapArticleIdRoute: ArticlesWrapArticleIdRoute,
+  ArticlesWrapIndexRoute: ArticlesWrapIndexRoute,
+}
+
+const ArticlesWrapRouteWithChildren = ArticlesWrapRoute._addFileChildren(
+  ArticlesWrapRouteChildren,
+)
+
 interface ArticlesRouteChildren {
-  ArticlesArticleIdRoute: typeof ArticlesArticleIdRoute
+  ArticlesWrapRoute: typeof ArticlesWrapRouteWithChildren
 }
 
 const ArticlesRouteChildren: ArticlesRouteChildren = {
-  ArticlesArticleIdRoute: ArticlesArticleIdRoute,
+  ArticlesWrapRoute: ArticlesWrapRouteWithChildren,
 }
 
 const ArticlesRouteWithChildren = ArticlesRoute._addFileChildren(
@@ -132,7 +165,6 @@ const ArticlesRouteWithChildren = ArticlesRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  SplatRoute: SplatRoute,
   AboutRoute: AboutRoute,
   ArticlesRoute: ArticlesRouteWithChildren,
 }

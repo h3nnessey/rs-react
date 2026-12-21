@@ -1,7 +1,8 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { fetchArticleDetails } from '../api';
+import { ArticleDetails } from '../components/ArticleDetails';
 
-export const Route = createFileRoute('/articles/$articleId')({
+export const Route = createFileRoute('/articles/_wrap/$articleId')({
   params: {
     parse: ({ articleId }) => ({ articleId: Number(articleId) }),
   },
@@ -17,15 +18,20 @@ export const Route = createFileRoute('/articles/$articleId')({
     return article;
   },
   component: RouteComponent,
+  pendingComponent: () => <div>Loading details...</div>,
 });
 
 function RouteComponent() {
   const data = Route.useLoaderData();
+  const navigate = Route.useNavigate();
 
-  return (
-    <aside>
-      <h2>Article Details</h2>
-      <p>{data.title}</p>
-    </aside>
-  );
+  const handleClose = () => {
+    navigate({
+      to: '/articles',
+      search: (prev) => ({ ...prev }),
+      replace: true,
+    });
+  };
+
+  return <ArticleDetails article={data} onClose={handleClose} />;
 }
