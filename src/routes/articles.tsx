@@ -2,7 +2,8 @@
 import { createFileRoute, Link, Outlet, redirect } from '@tanstack/react-router';
 import { z } from 'zod';
 import { fetchArticles, LIMIT, MAX_PAGE } from '../api';
-import { useState, type SubmitEventHandler } from 'react';
+import { SearchForm } from '../components/SearchForm';
+import { Pagination } from '../components/Pagination';
 
 const articlesSearchSchema = z.object({
   q: z.string().trim().min(1).max(200).optional().catch(undefined),
@@ -46,25 +47,18 @@ function ArticlesLayout() {
   const data = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const [query, setQuery] = useState<string>('');
 
-  const handleSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
-    event.preventDefault();
-    const value = query.trim();
-
-    if (value) {
-      navigate({
-        to: '/articles',
-        search: {
-          q: value,
-          page: 1,
-        },
-      });
-    }
+  const handleSearch = (query: string) => {
+    navigate({
+      to: '/articles',
+      search: {
+        q: query,
+        page: 1,
+      },
+    });
   };
 
   const handleReset = () => {
-    setQuery('');
     navigate({
       to: '/articles',
       search: {
@@ -73,15 +67,23 @@ function ArticlesLayout() {
     });
   };
 
+  const handlePageChange = (page: number) => {
+    navigate({ search: (prev) => ({ ...prev, page }) });
+  };
+
+  const page = search.page ?? 1;
+  const totalPages = Math.ceil(data.count / LIMIT);
+  const lastPage = Math.min(totalPages, MAX_PAGE);
+
   return (
     <>
-      <form onSubmit={handleSubmit}>
-        <input type="text" value={query} onChange={(event) => setQuery(event.target.value)} />
-        <button type="submit">Search</button>
-        <button type="button" onClick={handleReset}>
-          Reset
-        </button>
-      </form>
+      <SearchForm onSearch={handleSearch} onReset={handleReset} />
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        lastPage={lastPage}
+        onPageChange={handlePageChange}
+      />
       <section>
         {data.results.length === 0 ? (
           <p>Nothing found</p>
