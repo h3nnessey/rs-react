@@ -1,14 +1,8 @@
-// oxlint-disable max-lines-per-function unicorn/prefer-top-level-await unicorn/no-useless-undefined
+// oxlint-disable max-lines-per-function
 import { createFileRoute, Outlet, useMatch } from '@tanstack/react-router';
-import { z } from 'zod';
-import { MAX_PAGE } from '../api';
+import { articlesSearchSchema } from '../api';
 import { Pagination } from '../components/Pagination';
 import { SearchForm } from '../components/SearchForm';
-
-const articlesSearchSchema = z.object({
-  q: z.string().trim().min(1).max(200).optional().catch(undefined),
-  page: z.number().int().min(1).max(MAX_PAGE).catch(1),
-});
 
 export const Route = createFileRoute('/articles')({
   validateSearch: articlesSearchSchema,

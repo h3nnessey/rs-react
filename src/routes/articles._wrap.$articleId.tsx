@@ -33,5 +33,5 @@ function RouteComponent() {
     });
   };
 
-  return <ArticleDetails article={data} onClose={handleClose} />;
+  return <ArticleDetails article={data} onClose={handleClose} key={data.id} />;
 }

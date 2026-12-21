@@ -11,6 +11,7 @@ export const ArticleCard = ({ article }: ArticleCardProps) => (
     to="/articles/$articleId"
     params={{ articleId: article.id }}
     search={(prev) => ({ ...prev, page: prev.page ?? 1 })}
+    preload={false}
   >
     <img
       className="card-image"
