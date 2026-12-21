@@ -1,1 +1,89 @@
 # Decision log — Character Catalog (Task 2)
+
+## 2026-12-19 — Router choice
+
+- **Did:** Read `docs/TASK.md`, `docs/README.md`, and `docs/router.md`; worked through the router decision before writing any project code. No implementation yet.
+- **Options considered:** React Router (library, not Framework Mode) vs TanStack Router. Criteria: API for nested layouts with `Outlet`, route params and search params, data-loading model, learning/bundle cost, testability, and how the router fits later state/query choices. Reading: `docs/router.md` → Getting Started / API Reference; TanStack Router official docs.
+- **Decision & justification:** Chose TanStack Router because I have not worked with it before.
+- **Concepts explained:** Contrasted nested-layout, URL-state, data-loading, and testability considerations; no deep dive was requested.
+- **TODO:** Next: sketch the route structure and decide the URL schema for pagination, search, and the selected detail; then set up TanStack Router.
+
+## 2026-12-19 — URL schema for pagination, search, and detail
+
+- **Did:** Agreed on the URL shape and navigation behavior before any routing implementation. No code changed.
+- **Options considered:** A: page and detail in path params, search in query (`/characters/2/42?search=rick`); B: detail id in path, page and search in query (`/characters/42?search=rick&page=2`). Criteria: shareable/bookmarkable URLs, back/forward behavior, URL/UI consistency, nesting through `Outlet`, closing detail, search resetting page, testability. Reading: `docs/router.md` → URL values and Hooks; TanStack Router Search Params, Path Params, and Route Trees.
+- **Decision & justification:** Chose B — `id` as a path param, `page` and `search` as query params; closing detail navigates to `/characters` while keeping the search params, and `/characters` defaults to `?page=1`. Declined by student — no reason given for the URL schema choice; justification still owed.
+- **Concepts explained:** Query-param order does not matter; TanStack Router path params use `$id` in route paths; search params are validated and typed via `validateSearch`; child routes inherit parent search params. Later verification showed that validated search params are also normalized back into the URL.
+- **TODO:** Decide how `/characters` without `?page` is canonicalized to `?page=1`; choose file-based vs code-based routing; choose the data-loading approach.
+
+## 2026-12-19 — File-based routing
+
+- **Did:** Chose the route-definition style before setting up the router. No code changed.
+- **Options considered:** File-based routing vs code-based routing. Criteria: route-structure readability and predictability, route/type generation, explicit control in code, expressing `/characters` with `<Outlet />` → `/characters/$id`, testability, familiarity. Reading: TanStack Router File-Based Routing, Code-Based Routing, and Route Trees docs.
+- **Decision & justification:** Chose file-based routing because I have prior experience with file-based routing from Next.js (App/Pages Router).
+- **Concepts explained:** TanStack Router's file-based routing is conceptually similar to Next.js but not identical: route files export `Route` via `createFileRoute`, file names encode the route tree and `$param` segments, and the route tree is generated for the Vite plugin.
+- **TODO:** Set up route files; choose the data-loading approach.
+
+## 2026-12-19 — API choice
+
+- **Did:** Evaluated Spaceflight News API v4 as the data source; checked list, search, pagination, detail, and CORS behavior. No project code changed.
+- **Options considered:** Rick and Morty API vs Spaceflight News API v4. Criteria: no API key, paginated list, server-side search, detail endpoint, rate-limit behavior, CORS. Reading: Spaceflight News API v4 docs; the task's allowance for any key-free paginated API.
+- **Decision & justification:** Chose Spaceflight News API v4 because the Rick and Morty API returns 429/CORS blocks after 2–3 requests, and the Spaceflight API looked better.
+- **Concepts explained:** API contract: `GET /v4/articles/` accepts `limit`, `offset`, and `search`; the response contains `count`, `next`, `previous`, and `results`; article details are at `GET /v4/articles/{id}/`; no API key is required; CORS is enabled (`access-control-allow-origin: *`). A `page` value in the app URL will need to be translated to `limit`/`offset` when calling the API. Server-side search is available via the `search` query parameter.
+- **TODO:** Choose the data-loading approach; model the API response and article types.
+
+## 2026-12-19 — Data-loading approach
+
+- **Did:** Compared router loaders, an external data layer (e.g. RTK Query/TanStack Query), and a hybrid; the student deferred the choice to focus on basic routing. No project code changed.
+- **Options considered:** TanStack Router loaders + built-in router cache; external data layer (RTK Query / TanStack Query); hybrid. Criteria: where loading/error handling lives, caching/deduping, refetching on URL changes (`loaderDeps` vs query args), testability, complexity, stack fit, and learning goals. Reading: TanStack Router Data Loading and External Data Loading guides; RTK Query overview.
+- **Decision & justification:** Deferred by student — current focus is basic routing; data handling will be dealt with later. Revisit before implementing real network fetching.
+- **Concepts explained:** Router loader lifecycle, `loaderDeps`, pending/error components, router cache, and how an external cache could sit alongside router loading.
+- **TODO:** Revisit the data-loading decision before real fetching; next, sketch the route tree and component plan for basic routing.
+
+## 2026-12-19 — Domain naming correction: articles
+
+- **Did:** Corrected the resource noun for the chosen Spaceflight News API: routes and data models refer to `articles`, not `characters`. No project code changed.
+- **Options considered:** Keep the task's generic `characters` naming vs use the API's actual domain noun (`articles`). Criterion: routes and types should match the resource and the API's data model. Reading: Spaceflight News API v4 docs.
+- **Decision & justification:** Use `articles` (`/articles`, detail by article id, `Article` and paginated articles response models) because the API returns articles and their fields are not character fields. This supersedes the `characters` route names in the earlier URL-schema and file-based-routing entries; the URL shape (id in path, `page`/`search` in query) is unchanged.
+- **Concepts explained:** Route and type names should follow the domain being modeled; article models reflect fields such as `id`, `title`, `image_url`, `summary`, and `news_site`, not character fields.
+- **TODO:** Restate the route tree with `/articles`; decide what `/` opens and how the default `?page=1` is canonicalized.
+
+## 2026-12-19 — Root route
+
+- **Did:** Decided the behavior of `/`: it redirects to `/articles`; there is no separate home page. No project code changed.
+- **Options considered:** A dedicated home page at `/` vs redirecting from `/` to the article list. Criterion: no separate home content is needed; the app should start at the list, and its URL must include `page`. This followed the earlier URL-schema decision.
+- **Decision & justification:** `/` redirects to `/articles`; there is no home page, so redirecting to the list is logical.
+- **Concepts explained:** A route can redirect instead of rendering its own page; the final URL should land on the list's canonical URL.
+- **TODO:** Ensure the canonical list URL ends with `?page=1` both after the `/` redirect and on a direct visit to `/articles`.
+
+## 2026-12-19 — Root redirect query handling
+
+- **Did:** Clarified that the `/` redirect discards all search params, even valid ones. No project code changed.
+- **Options considered:** Forwarding or validating search params on `/` vs discarding them. Criterion: `/` is not the list route and its query params are not meaningful application state; preserving them would be unnecessary complexity.
+- **Decision & justification:** `/` redirects to `/articles` and discards all search params, even if they look valid (`/?page=2` → `/articles`), because `/` has no query state of its own and forwarding it is unnecessary.
+- **Concepts explained:** Search params only have meaning in the context of a route; a redirect can replace the URL and drop the query string. The page-in-URL requirement applies to the list route.
+- **TODO:** Keep the list route canonical: a direct visit to `/articles` without `page` should end at `/articles?page=1`.
+
+## 2026-12-21 — Search-param canonicalization verified
+
+- **Did:** Verified the behavior in the running app: `/articles` → `/articles?page=1`, `/articles?page=abc` → `/articles?page=1`, `/articles?page=2` stays at page 2, and `/` → `/articles?page=1`. No code was changed by the coach.
+- **Options considered:** An explicit redirect to enforce `page=1` vs relying on the validated search schema. The running behavior shows that the schema-based normalization already updates the URL in this setup.
+- **Decision & justification:** Keep the current schema-based normalization; no extra redirect for `/articles` is needed. The earlier TODO about page canonicalization is resolved.
+- **Concepts explained:** In this setup TanStack Router writes the normalized, validated search params back into the URL, so a fallback such as `catch(1)` changes both the rendered state and the address. This corrects the coach's earlier claim that `validateSearch` alone would not affect the address bar.
+- **TODO:** Remaining from the prototype review: decide `q` vs `search`, confirm the data-loading approach, handle 404 for missing articles, and finish the pending UI and required controls.
+
+## 2026-12-21 — Search param name: q
+
+- **Did:** Chose `q` as the app URL's search parameter, superseding the earlier `search` wording. The student's prototype already used `q`; no code was changed by the coach.
+- **Options considered:** `search` (matched the earlier URL-schema decision and the API's parameter name) vs `q` (a shorter URL key already used by the prototype). Criteria: consistency between the URL, schema, links, and tests, and clarity. Reading: TanStack Router Search Params docs.
+- **Decision & justification:** Use `q` in the app URL. Declined by student — no reason given for choosing `q`; justification still owed.
+- **Concepts explained:** The name of the app's URL search parameter is independent of the API's query-parameter name: `fetchArticles` maps the app's `q` value to the Spaceflight News API's `search` parameter.
+- **TODO:** Use `q` consistently in links, validation, and tests; confirm whether route loaders are the final data-loading choice or just a prototype.
+
+## 2026-12-21 — Prototype loaders clarification
+
+- **Did:** Confirmed that the `loader`/`loaderDeps` usage in the routing prototype is experimental, not a final data-loading choice. No code was changed.
+- **Options considered:** The data-loading options remain those in the 2026-12-19 data-loading entry: router loaders, an external data layer, or a hybrid.
+- **Decision & justification:** Still Deferred by student — the loaders in the prototype are only a trial; revisit the data-loading approach before implementing the real data layer.
+- **Concepts explained:** Prototype code does not turn a deferred choice into a commitment; the data-loading decision stays open.
+- **TODO:** Revisit data loading before finalizing fetching; next, choose the 404 handling for basic routing.
