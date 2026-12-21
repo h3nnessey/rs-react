@@ -12,7 +12,7 @@
 
 - **Did:** Agreed on the URL shape and navigation behavior before any routing implementation. No code changed.
 - **Options considered:** A: page and detail in path params, search in query (`/characters/2/42?search=rick`); B: detail id in path, page and search in query (`/characters/42?search=rick&page=2`). Criteria: shareable/bookmarkable URLs, back/forward behavior, URL/UI consistency, nesting through `Outlet`, closing detail, search resetting page, testability. Reading: `docs/router.md` → URL values and Hooks; TanStack Router Search Params, Path Params, and Route Trees.
-- **Decision & justification:** Chose B — `id` as a path param, `page` and `search` as query params; closing detail navigates to `/characters` while keeping the search params, and `/characters` defaults to `?page=1`. Declined by student — no reason given for the URL schema choice; justification still owed.
+- **Decision & justification:** Chose B — `id` as a path param, `page` and `search` as query params; closing detail navigates to `/characters` while keeping the search params, and `/characters` defaults to `?page=1`. The student's reason: `page` and the search query in the URL make the list state available for reloads, shareable links, and browser navigation.
 - **Concepts explained:** Query-param order does not matter; TanStack Router path params use `$id` in route paths; search params are validated and typed via `validateSearch`; child routes inherit parent search params. Later verification showed that validated search params are also normalized back into the URL.
 - **TODO:** Decide how `/characters` without `?page` is canonicalized to `?page=1`; choose file-based vs code-based routing; choose the data-loading approach.
 
@@ -34,11 +34,11 @@
 
 ## 2026-12-19 — Data-loading approach
 
-- **Did:** Compared router loaders, an external data layer (e.g. RTK Query/TanStack Query), and a hybrid; the student deferred the choice to focus on basic routing. No project code changed.
+- **Did:** Compared router loaders, an external data layer (e.g. RTK Query/TanStack Query), and a hybrid; the choice was initially deferred to focus on basic routing, then confirmed as route loaders on 2026-12-22.
 - **Options considered:** TanStack Router loaders + built-in router cache; external data layer (RTK Query / TanStack Query); hybrid. Criteria: where loading/error handling lives, caching/deduping, refetching on URL changes (`loaderDeps` vs query args), testability, complexity, stack fit, and learning goals. Reading: TanStack Router Data Loading and External Data Loading guides; RTK Query overview.
-- **Decision & justification:** Deferred by student — current focus is basic routing; data handling will be dealt with later. Revisit before implementing real network fetching.
+- **Decision & justification:** Chose TanStack Router route loaders. The student's reason: loaders fetch data before the route renders and naturally support pending, redirect, and notFound states without `useEffect` or race conditions.
 - **Concepts explained:** Router loader lifecycle, `loaderDeps`, pending/error components, router cache, and how an external cache could sit alongside router loading.
-- **TODO:** Revisit the data-loading decision before real fetching; next, sketch the route tree and component plan for basic routing.
+- **TODO:** None for data loading — final choice confirmed on 2026-12-22; implemented and covered by the route tests.
 
 ## 2026-12-19 — Domain naming correction: articles
 
@@ -76,7 +76,7 @@
 
 - **Did:** Chose `q` as the app URL's search parameter, superseding the earlier `search` wording. The student's prototype already used `q`; no code was changed by the coach.
 - **Options considered:** `search` (matched the earlier URL-schema decision and the API's parameter name) vs `q` (a shorter URL key already used by the prototype). Criteria: consistency between the URL, schema, links, and tests, and clarity. Reading: TanStack Router Search Params docs.
-- **Decision & justification:** Use `q` in the app URL. Declined by student — no reason given for choosing `q`; justification still owed.
+- **Decision & justification:** Use `q` in the app URL. The student's reason: the search query is stored in the URL, so it can be restored after a reload or shared by link, and changing the query resets the list to page 1.
 - **Concepts explained:** The name of the app's URL search parameter is independent of the API's query-parameter name: `fetchArticles` maps the app's `q` value to the Spaceflight News API's `search` parameter.
 - **TODO:** Use `q` consistently in links, validation, and tests; confirm whether route loaders are the final data-loading choice or just a prototype.
 
@@ -84,14 +84,30 @@
 
 - **Did:** Confirmed that the `loader`/`loaderDeps` usage in the routing prototype is experimental, not a final data-loading choice. No code was changed.
 - **Options considered:** The data-loading options remain those in the 2026-12-19 data-loading entry: router loaders, an external data layer, or a hybrid.
-- **Decision & justification:** Still Deferred by student — the loaders in the prototype are only a trial; revisit the data-loading approach before implementing the real data layer.
+- **Decision & justification:** At that point the decision was Deferred by student — the loaders in the prototype were only a trial. It was later confirmed as the final choice on 2026-12-22; see the Data-loading approach entry.
 - **Concepts explained:** Prototype code does not turn a deferred choice into a commitment; the data-loading decision stays open.
-- **TODO:** Revisit data loading before finalizing fetching; next, choose the 404 handling for basic routing.
+- **TODO:** Resolved on 2026-12-22 — route loaders are the final data-loading choice.
 
 ## 2026-12-22 — 404 handling
 
 - **Did:** Removed the `/$` splat route and kept the root `notFoundComponent` (`NotFound`), so unmatched URLs and missing articles use one not-found UI. Verified in a production preview: `/bogus`, `/articles/not-a-number`, and `/articles/999999999` all show the same "Not found" page inside the root layout; the shared navigation still provides the "Articles" link back to the app. No code was changed by the coach.
 - **Options considered:** Root `notFoundComponent` only; a splat route plus `notFoundComponent` hybrid; treating a missing article as a load error. Criteria: one source of 404 UI, semantics for unknown paths vs missing resources, preserving the shared layout, and testability. Reading: TanStack Router Not Found Errors guide.
-- **Decision & justification:** Use the root `notFoundComponent` only and remove the splat route. Declined by student — no reason given for this choice; justification still owed.
+- **Decision & justification:** Use the root `notFoundComponent` only and remove the splat route. The student's reason: a separate Not found state for an unknown path, an invalid id, or a missing article shows a clear message instead of a blank page or a loading error.
 - **Concepts explained:** Without a matching route the router raises a not-found error and renders the nearest `notFoundComponent`; a splat route would intercept that path. A `notFound()` thrown from a loader is handled by the same boundary.
 - **TODO:** Next: choose the testing strategy and start the unit/RTL and E2E work. Optional cleanup: the unused `isLoading` prop in `Pagination` and the unused `@tanstack/zod-adapter` dependency.
+
+## 2026-12-22 — Testing strategy
+
+- **Did:** Confirmed the testing split after the first test implementation: RTL tests render the real route tree with `createMemoryHistory` and a stubbed `fetch`, while separate RTL component tests cover individual components; Playwright covers the key user journeys against the production build. The unit and E2E suites pass.
+- **Options considered:** Real route tree with memory history and `fetch` stubbed via `vi.spyOn`/`vi.stubGlobal`; the same with MSW; isolated component tests with `vi.mock('../api')`. Criteria: how much of the real URL → loader → fetch path RTL should exercise, realism of HTTP errors/delays/`AbortSignal`, setup complexity and speed, and coupling to implementation. Reading: `docs/README.md` → Vitest / RTL, Vitest mocking, React Testing Library, and MSW docs.
+- **Decision & justification:** Chose real route loaders with `createMemoryHistory` for integration-level RTL tests, plus isolated RTL tests for individual components. The student's reason: the route-level tests check the app as one system, while the isolated tests cheaply cover components and branches that are hard to reproduce through the router.
+- **Concepts explained:** Memory history isolates router state per test; a stubbed `fetch` keeps network behavior deterministic; component-level tests can target branches that are expensive to reach through the full route tree.
+- **TODO:** Testing work is implemented; remaining cleanup: wire `src/tests/setup.ts` into `setupFiles`, consider excluding `src/tests/**` from coverage, and consider a test for the detail loading indicator.
+
+## 2026-12-22 — E2E scope and structure
+
+- **Did:** Confirmed the Playwright suite: eight tests in four spec files cover pagination (next/previous, direct page jump), opening and closing a detail from page 2, search (submit, Reset, Enter, no results), and 404 (missing article and unknown path). The suite runs against the production build via `pnpm build && pnpm preview`; the API is mocked with `page.route`, and page objects and fixtures live in `e2e/pages` and `e2e/support`. All eight tests pass.
+- **Options considered:** Scope: the four mandatory journeys only vs adding more flows (the suite adds direct page jump and Reset/Enter/no-results cases). Structure: page objects plus fixtures vs inline locators per spec. Network: Playwright `page.route` mock vs the real API. Criteria: required user journeys, reuse and readability of actions and locators, coupling to markup, speed and determinism vs realism, and behavior-focused assertions. Reading: Playwright documentation and best practices.
+- **Decision & justification:** Confirmed page objects + fixtures, `page.route` API mocking, and the eight-scenario suite. The student's reason: page objects reuse actions and locators; mocking the API keeps the run fast and deterministic; inline locators would be duplicated across tests, and the real API would depend on the network and its data.
+- **Concepts explained:** Playwright fixtures share setup; `page.route` isolates E2E from the external API while tests exercise visible behavior; page objects centralize selectors and actions.
+- **TODO:** Consider role/text locators where practical, and optionally assert the "Back to the app" link in the 404 tests.
