@@ -35,4 +35,23 @@ describe('ProductCard', () => {
 
     expect(useShopStore.getState().cart).toEqual({ 1: 1 });
   });
+
+  it('shows quantity controls while the product is in the cart', () => {
+    render(<ProductCard product={product} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Backpack to cart' }));
+
+    expect(screen.queryByRole('button', { name: 'Add Backpack to cart' })).not.toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Quantity for Backpack' })).toHaveTextContent('1');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Increase quantity of Backpack' }));
+    expect(useShopStore.getState().cart).toEqual({ 1: 2 });
+    expect(screen.getByRole('group', { name: 'Quantity for Backpack' })).toHaveTextContent('2');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease quantity of Backpack' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Decrease quantity of Backpack' }));
+
+    expect(useShopStore.getState().cart).toEqual({});
+    expect(screen.getByRole('button', { name: 'Add Backpack to cart' })).toBeInTheDocument();
+  });
 });

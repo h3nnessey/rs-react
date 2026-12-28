@@ -56,12 +56,12 @@ describe('CartPage', () => {
 
     expect(screen.getAllByRole('article')).toHaveLength(2);
     expect(screen.queryByRole('heading', { name: 'Lamp' })).not.toBeInTheDocument();
-    expect(screen.getByText('$20.00')).toBeInTheDocument();
-    expect(screen.getAllByText('$5.00')).toHaveLength(2);
+    expect(screen.getByText('$20.00 total')).toBeInTheDocument();
+    expect(screen.getByText('$5.00 total')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Increase quantity of Backpack' }));
 
     expect(useShopStore.getState().cart).toEqual({ 1: 3, 3: 1 });
-    expect(screen.getByText('$30.00')).toBeInTheDocument();
+    expect(screen.getByText('$30.00 total')).toBeInTheDocument();
   });
 });

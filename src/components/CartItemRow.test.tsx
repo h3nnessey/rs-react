@@ -30,7 +30,7 @@ describe('CartItemRow', () => {
 
     expect(screen.getByRole('heading', { name: 'Backpack' })).toBeInTheDocument();
     expect(screen.getByText('$12.50')).toBeInTheDocument();
-    expect(screen.getByText('$25.00')).toBeInTheDocument();
+    expect(screen.getByText('$25.00 total')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Quantity for Backpack' })).toHaveTextContent('2');
   });
 
