@@ -111,3 +111,27 @@
 - **Decision & justification:** A — student: B does not fit at all, because reloading on `/cart` would leave the cart with no product data and a `$0.00` total.
 - **Concepts explained:** The root effect runs once on app mount (and the action inside guards the StrictMode double call via `status === 'loading'`); the action function from the store is stable so `[fetchProducts]` runs the effect once; a retry is just another `fetchProducts()` call; loading and error live in the store, not in local component state.
 - **TODO:** Cart page (rows, `+`/`−`, remove via `setQuantity`/`removeFromCart`), styles for both themes, tests, README rationale, deploy.
+
+## 2026-12-28 — Cart page
+
+- **Did:** Student accepted the plan ("Не возражаю"). Coach implemented `CartPage` and `CartItemRow`: loading (`idle`/`loading`) and error states; rows derived by filtering `products` on `cart[id] > 0`; empty-cart message with a link to the catalogue; each row shows image, title, unit price, `−` / quantity / `+`, line subtotal and `Remove`. `−` calls `setQuantity(id, quantity - 1)` (so from 1 it goes to 0 and removes the key), `+` calls `setQuantity(id, quantity + 1)`, `Remove` calls `removeFromCart(id)`. Unknown cart ids are skipped as agreed. `tsc`, `oxlint`, `oxfmt --check` are green.
+- **Options considered:** No new decision — the agreed plan was followed. Oxlint drove two refactoring fixes: a `<fieldset aria-label="Quantity for …">` instead of a `div role="group"`, and extracting `CartShell` to stay under `max-lines-per-function` (50).
+- **Decision & justification:** Plan accepted by the student; controls and edge behaviour follow the logged cart-action contract.
+- **Concepts explained:** Rows are derived from `products` + `cart` (the cart stays the single source of truth for quantity); the row receives `quantity` as a prop and never keeps its own copy; the header `CartSummary` and the row buttons subscribe to the same store and update independently.
+- **TODO:** Styles for both themes (CSS variables with `[data-theme]`), unit/component tests, README rationale, E2E, deploy; remove the unused starter `App.tsx`/`App.test.tsx`.
+
+## 2026-12-28 — Theme styles
+
+- **Did:** Coach added `src/styles.css` (imported in `main.tsx`) with CSS custom properties for the light theme on `:root` and dark overrides under `:root[data-theme='dark']`; `color-scheme` follows the theme. Styled the sticky header, product grid/cards, cart-summary pill, cart rows, quantity controls, loading/error states and a small-screen layout tweak. `tsc`, `oxlint`, `oxfmt --check` and `vite build` pass.
+- **Options considered:** No new decision — the styles plug into the logged theme mechanism (data attribute on `<html>`); plain CSS only, as the task requires.
+- **Decision & justification:** Implements the logged `data-theme` approach: the `useEffect` in `ThemeProvider` toggles one attribute and every CSS variable switches with it.
+- **Concepts explained:** CSS custom properties inherit from `<html>`, so one attribute changes all colors; `color-scheme` tells the browser which native controls to draw; the only DOM write stays `document.documentElement.dataset.theme = theme`.
+- **TODO:** Unit/component tests, README rationale, E2E, deploy; remove the unused starter `App.tsx`/`App.test.tsx`.
+
+## 2026-12-28 — Testing strategy and unit/component suite
+
+- **Did:** Student chose strategy A (isolated levels) — reason: with isolated tests it is immediately clear where the problem is; agreed to mock `fetch` via `vi.stubGlobal`, reset the store and `localStorage` in `beforeEach`. Coach removed the dead starter `App.tsx`/`App.test.tsx`, exported `routeTree` for tests, added a `window.scrollTo` stub to `vitest.setup.ts` (jsdom lacks it; TanStack Router calls it on navigation) and wrote 10 test files — 51 tests: store actions/selectors/fetch (19), persistence (3), `ThemeContext` (5), `ThemeToggle` (1), `ProductCard` (2), `CartItemRow` (5), `CartSummary` (2), `ProductsPage` (5), `CartPage` (6), app routes with memory history (3). `vitest run --coverage`: 51 passed; statements 100%, branches 97.95%, functions 100%, lines 100% (thresholds 80/50/50/80). `tsc`, `oxlint` (0 warnings), `oxfmt --check` are green.
+- **Options considered:** A — isolated store/selector/context/component tests vs B — integration RTL tests through the router and store. Criteria: precision of the failing test, coverage of store + components + theme, isolation between tests, number of mocks. Reading: `docs/README.md` → Vitest / RTL, Zustand Testing guide.
+- **Decision & justification:** A — student's reason: isolated tests show exactly where the problem is. Mocks: `fetch` via `vi.stubGlobal` (success `Response`, non-ok, rejection, fallback non-Error message); store reset via `useShopStore.setState`; `localStorage.clear()` between tests. Persistence checked by a fresh dynamic import after `vi.resetModules()`.
+- **Concepts explained:** The store is a singleton — `getState()`/`setState()` drive tests without React; selectors are pure functions of state; RTL `render`/`fireEvent` + role queries test user-visible behaviour; `ThemeProvider` tested with a probe component and with the real `ThemeToggle`; TanStack Router tested with `createMemoryHistory`; `vi.fn<typeof fetch>()` keeps the mock typed; V8 coverage thresholds live in `vite.config.ts`.
+- **TODO:** E2E scope, structure and network handling decision; Playwright specs in `e2e/`; README rationale (Context vs store); deployment and final checks.

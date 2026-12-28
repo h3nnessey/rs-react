@@ -16,6 +16,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from '@tanstack/react-router';
 import { router } from './router.tsx';
+import './styles.css';
 import { ThemeProvider } from './theme/ThemeContext.tsx';
 
 const rootElement = document.querySelector('#root');

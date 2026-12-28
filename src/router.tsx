@@ -19,7 +19,7 @@ const cartRoute = createRoute({
   component: CartPage,
 });
 
-const routeTree = rootRoute.addChildren([productsRoute, cartRoute]);
+export const routeTree = rootRoute.addChildren([productsRoute, cartRoute]);
 
 export const router = createRouter({ routeTree });
 
